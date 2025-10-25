@@ -94,6 +94,84 @@ const TrendingUpIcon = ({ size = 24, color = '#666' }) => (
   </Svg>
 );
 
+// Week Calendar View Component
+const WeekCalendarView = () => {
+  const today = new Date();
+  const currentDay = today.getDay();
+
+  // Get the start of the week (Sunday)
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate() - currentDay);
+
+  const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const weekDays = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(startOfWeek);
+    date.setDate(startOfWeek.getDate() + i);
+    return {
+      dayName: daysOfWeek[i],
+      date: date.getDate(),
+      isToday: i === currentDay,
+      fullDate: date,
+    };
+  });
+
+  // Get month and year for the current week
+  const monthYear = today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  return (
+    <View style={styles.calendarContainer}>
+      <Text style={styles.calendarHeader}>{monthYear}</Text>
+      <View style={styles.weekContainer}>
+        {weekDays.map((day, index) => (
+          <View
+            key={index}
+            style={[
+              styles.dayItem,
+              day.isToday && styles.dayItemToday
+            ]}
+          >
+            <Text style={[
+              styles.dayName,
+              day.isToday && styles.dayNameToday
+            ]}>
+              {day.dayName}
+            </Text>
+            <Text style={[
+              styles.dayDate,
+              day.isToday && styles.dayDateToday
+            ]}>
+              {day.date}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+// Progress Screen Component
+const ProgressScreen = () => {
+  return (
+    <ScrollView style={styles.mainContent} contentContainerStyle={styles.mainContentContainer}>
+      <View style={styles.contentWrapper}>
+        <Text style={styles.title}>Progress</Text>
+        <Text style={styles.subtitle}>Track your training journey</Text>
+
+        {/* Week Calendar */}
+        <WeekCalendarView />
+
+        {/* Progress content can be added below */}
+        <View style={styles.cardsContainer}>
+          <View style={[styles.card, styles.todayTrainingCard]}>
+            <Text style={styles.cardTitle}>Weekly Summary</Text>
+            <Text style={styles.cardSubtitle}>Your training progress this week</Text>
+          </View>
+        </View>
+      </View>
+    </ScrollView>
+  );
+};
+
 const App = () => {
   const [activeTab, setActiveTab] = useState('home');
 
@@ -128,43 +206,47 @@ const App = () => {
       </View>
 
       {/* Main Content */}
-      <ScrollView style={styles.mainContent} contentContainerStyle={styles.mainContentContainer}>
-        <View style={styles.contentWrapper}>
-          <Text style={styles.title}>Fire Nation</Text>
-          <Text style={styles.subtitle}>Welcome to your volleyball training hub</Text>
-          
-          <View style={styles.cardsContainer}>
-            <View style={[styles.card, styles.todayTrainingCard]}>
-              <Text style={styles.cardTitle}>Today's Training</Text>
-              <Text style={styles.cardSubtitle}>Ready to ignite your skills?</Text>
-            </View>
-            
-            <View style={[styles.card, styles.statsCard]}>
-              <Text style={styles.statsCardTitle}>Team Stats</Text>
-              <View style={styles.statsRow}>
-                <View style={styles.statItem}>
-                  <Text style={styles.statNumber}>12</Text>
-                  <Text style={styles.statLabel}>Wins</Text>
-                </View>
-                <View style={styles.statItem}>
-                  <Text style={styles.statNumber}>5</Text>
-                  <Text style={styles.statLabel}>Losses</Text>
-                </View>
-                <View style={styles.statItem}>
-                  <Text style={styles.statNumber}>3</Text>
-                  <Text style={styles.statLabel}>Upcoming</Text>
+      {activeTab === 'progress' ? (
+        <ProgressScreen />
+      ) : (
+        <ScrollView style={styles.mainContent} contentContainerStyle={styles.mainContentContainer}>
+          <View style={styles.contentWrapper}>
+            <Text style={styles.title}>Fire Nation</Text>
+            <Text style={styles.subtitle}>Welcome to your volleyball training hub</Text>
+
+            <View style={styles.cardsContainer}>
+              <View style={[styles.card, styles.todayTrainingCard]}>
+                <Text style={styles.cardTitle}>Today's Training</Text>
+                <Text style={styles.cardSubtitle}>Ready to ignite your skills?</Text>
+              </View>
+
+              <View style={[styles.card, styles.statsCard]}>
+                <Text style={styles.statsCardTitle}>Team Stats</Text>
+                <View style={styles.statsRow}>
+                  <View style={styles.statItem}>
+                    <Text style={styles.statNumber}>12</Text>
+                    <Text style={styles.statLabel}>Wins</Text>
+                  </View>
+                  <View style={styles.statItem}>
+                    <Text style={styles.statNumber}>5</Text>
+                    <Text style={styles.statLabel}>Losses</Text>
+                  </View>
+                  <View style={styles.statItem}>
+                    <Text style={styles.statNumber}>3</Text>
+                    <Text style={styles.statLabel}>Upcoming</Text>
+                  </View>
                 </View>
               </View>
-            </View>
-            
-            <View style={[styles.card, styles.nextMatchCard]}>
-              <Text style={styles.cardTitle}>Next Match</Text>
-              <Text style={styles.cardSubtitle}>Saturday, 3:00 PM</Text>
-              <Text style={styles.cardNote}>vs Water Tribe Warriors</Text>
+
+              <View style={[styles.card, styles.nextMatchCard]}>
+                <Text style={styles.cardTitle}>Next Match</Text>
+                <Text style={styles.cardSubtitle}>Saturday, 3:00 PM</Text>
+                <Text style={styles.cardNote}>vs Water Tribe Warriors</Text>
+              </View>
             </View>
           </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      )}
 
       {/* Bottom Navigation */}
       <View style={styles.bottomNav}>
@@ -399,6 +481,58 @@ const styles = StyleSheet.create({
   },
   navLabelInactive: {
     color: '#9CA3AF',
+  },
+
+  // Calendar Styles
+  calendarContainer: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  calendarHeader: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#DC2626',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  weekContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  dayItem: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+  },
+  dayItemToday: {
+    backgroundColor: '#DC2626',
+  },
+  dayName: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#6B7280',
+    marginBottom: 4,
+  },
+  dayNameToday: {
+    color: '#FFFFFF',
+  },
+  dayDate: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1F2937',
+  },
+  dayDateToday: {
+    color: '#FFFFFF',
   },
 });
 
